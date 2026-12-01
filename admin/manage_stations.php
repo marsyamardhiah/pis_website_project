@@ -187,7 +187,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <tr>
                         <td><?= (int)$s['station_id'] ?></td>
                         <td><?= htmlspecialchars($s['station_code']) ?></td>
-                        <td style="color:var(--pis-ink); font-family:var(--font-body); font-weight:600;"><?= htmlspecialchars($s['station_name']) ?></td>
+                        <td style="color:#fff; font-family:var(--font-body); font-weight:600;"><?= htmlspecialchars($s['station_name']) ?></td>
                         <td><?= (int)$s['platform_count'] ?></td>
                         <td><?= (int)$s['train_count'] ?></td>
                         <td><?= (int)$s['stop_count'] ?></td>

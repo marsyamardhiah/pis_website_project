@@ -3,6 +3,7 @@ require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../config/auth.php';
 
 $error = '';
+$username = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
@@ -33,35 +34,39 @@ $page_title = 'Staff Login';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 mb-3">Staff / Admin Login</h1>
+<section class="pis-login">
+    <div class="pis-search-panel">
+        <div class="pis-search-panel-head">STAFF SIGN-IN</div>
+        <div class="pis-login-body">
+            <h1>Staff / Admin Login</h1>
+            <p class="pis-muted">For station staff and administrators only. Passengers don't need an account.</p>
 
-                <?php if ($error): ?>
-                    <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
-                <?php endif; ?>
+            <?php if ($error): ?>
+                <div class="pis-alert-list"><div class="pis-alert-item is-critical">
+                    <span class="pis-alert-level">Error</span>
+                    <p class="pis-alert-msg"><?= htmlspecialchars($error) ?></p>
+                </div></div>
+            <?php endif; ?>
 
-                <form method="post" action="login.php" novalidate>
-                    <div class="mb-3">
-                        <label class="form-label" for="username">Username</label>
-                        <input type="text" class="form-control" id="username" name="username" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="password">Password</label>
-                        <input type="password" class="form-control" id="password" name="password" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100">Log In</button>
-                </form>
+            <form method="post" action="login.php" class="pis-login-form" novalidate>
+                <div class="pis-field">
+                    <label for="username">Username</label>
+                    <input type="text" class="pis-input" id="username" name="username" autocomplete="username" required
+                           value="<?= htmlspecialchars($username) ?>">
+                </div>
+                <div class="pis-field">
+                    <label for="password">Password</label>
+                    <input type="password" class="pis-input" id="password" name="password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn-signal">Log In</button>
+            </form>
 
-                <p class="text-muted small mt-3 mb-0">
-                    Demo account — username: <code>admin</code>, password: <code>admin123</code>
-                    (change this before submitting the final project).
-                </p>
-            </div>
+            <p class="pis-muted pis-login-note">
+                Demo account — username: <code>admin</code>, password: <code>admin123</code>
+                (change this before submitting the final project).
+            </p>
         </div>
     </div>
-</div>
+</section>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
