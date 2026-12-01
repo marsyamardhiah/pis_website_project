@@ -89,14 +89,14 @@ strings. This is what the CRUD Security marks are based on.
 | Member 2 | Search Schedule | `public/search.php` | ✅ done |
 | Member 3 | Station Information | `public/stations.php` | ✅ done |
 | Member 3 | Help / FAQ | `public/faq.php` | ✅ done |
-| Member 4 | Alerts (public) | `public/alerts.php` | ⬜ to build |
-| Member 4 | Contact / Feedback | `public/contact.php` | ⬜ to build |
+| Member 4 | Alerts (public) | `public/alerts.php` | ✅ done |
+| Member 4 | Contact / Feedback | `public/contact.php` | ✅ done|
 | Member 5 | Admin Login | `admin/login.php` | ✅ done |
 | Member 5 | Admin Dashboard | `admin/dashboard.php` | ✅ done |
 | Member 6 | Manage Trains & Schedules | `admin/manage_trains.php` | ✅ done (template) |
-| Member 6 | Manage Delays & Alerts | `admin/manage_alerts.php` | ⬜ to build (copy manage_trains.php pattern) |
-| Member 7 | Manage Stations/Platforms | `admin/manage_stations.php` | ⬜ to build (copy manage_trains.php pattern) |
-| Member 7 | Manage Staff Accounts | `admin/manage_users.php` | ⬜ to build (copy manage_trains.php pattern) |
+| Member 6 | Manage Delays & Alerts | `admin/manage_alerts.php` | ✅ done (copy manage_trains.php pattern) |
+| Member 7 | Manage Stations/Platforms | `admin/manage_stations.php` | ✅ done (copy manage_trains.php pattern) |
+| Member 7 | Manage Staff Accounts | `admin/manage_users.php` |  ✅ done (copy manage_trains.php pattern) |
 
 Members 6 & 7: `manage_trains.php` is a full working CRUD example
 (Create, Read, Delete all working — Edit linked but not yet built, that's
