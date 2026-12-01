@@ -246,7 +246,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <tr>
                     <td><?= (int)$u['user_id'] ?></td>
                     <td><?= htmlspecialchars($u['username']) ?><?= (int)$u['user_id'] === $my_id ? ' (you)' : '' ?></td>
-                    <td style="color:var(--pis-ink); font-family:var(--font-body); font-weight:600;"><?= htmlspecialchars($u['full_name'] ?? '') ?></td>
+                    <td style="color:#fff; font-family:var(--font-body); font-weight:600;"><?= htmlspecialchars($u['full_name'] ?? '') ?></td>
                     <td><?= htmlspecialchars(ucfirst($u['role'])) ?></td>
                     <td><?= htmlspecialchars(date('d M Y', strtotime($u['created_at']))) ?></td>
                     <td style="white-space:nowrap;">

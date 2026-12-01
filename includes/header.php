@@ -4,13 +4,17 @@
 // works no matter which folder under htdocs/ the project sits in.
 // All pages live exactly one folder down (public/ or admin/).
 $pis_base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'], 2)), '/');
+
+// Pages in admin/ are the staff area: they get the staff navigation
+// (includes/admin_nav.php) instead of the passenger menu and tab bar.
+$pis_staff_area = basename(dirname($_SERVER['SCRIPT_NAME'])) === 'admin';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= isset($page_title) ? htmlspecialchars($page_title) . ' - ' : '' ?>PIS | Passenger Information System</title>
+    <title><?= isset($page_title) ? htmlspecialchars($page_title) . ' - ' : '' ?><?= $pis_staff_area ? 'PIS Staff' : 'PIS | Passenger Information System' ?></title>
 
     <!-- Type system: Plus Jakarta Sans (headings), Inter (body, very readable), JetBrains Mono (departure-board figures) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,7 +46,7 @@ $pis_base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'], 2)), '
     })();
     </script>
 </head>
-<body>
+<body<?= $pis_staff_area ? ' class="pis-staff-area"' : '' ?>>
 
 <a class="pis-skip" href="#main">Skip to main content</a>
 
@@ -60,6 +64,9 @@ $pis_base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'], 2)), '
     </div>
 </div>
 
+<?php if ($pis_staff_area): ?>
+<?php require __DIR__ . '/admin_nav.php'; ?>
+<?php else: ?>
 <nav class="pis-navbar" aria-label="Main navigation">
     <div class="pis-container pis-navbar-inner">
         <a class="pis-brand" href="<?= $pis_base ?>/public/index.php">
@@ -101,6 +108,7 @@ $pis_base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'], 2)), '
     <a href="<?= $pis_base ?>/public/alerts.php"<?= $pis_current_page === 'alerts.php' ? ' aria-current="page"' : '' ?>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Alerts</span></a>
     <a href="<?= $pis_base ?>/public/stations.php"<?= $pis_current_page === 'stations.php' ? ' aria-current="page"' : '' ?>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Stations</span></a>
 </nav>
+<?php endif; ?>
 
 <main id="main" tabindex="-1" class="pis-container pis-main">
 

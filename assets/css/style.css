@@ -2606,3 +2606,276 @@ html.pis-dark .pis-toast {
 html.pis-dark .pis-empty-state {
     border-color: #587394;
 }
+
+/* ==========================================================================
+   Staff area (every page in admin/)
+   header.php swaps in includes/admin_nav.php and adds body.pis-staff-area,
+   so staff pages get their own navy bar instead of the passenger menu.
+   ========================================================================== */
+
+/* ---------- Staff navigation bar ---------- */
+.pis-navbar.pis-staff-bar {
+    background: var(--pis-navy);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: 3px solid var(--pis-amber);
+}
+
+.pis-staff-bar .pis-brand-sub {
+    color: #fff;
+}
+
+.pis-staff-bar .pis-brand-icon {
+    color: var(--pis-amber);
+}
+
+.pis-staff-bar .pis-nav-link {
+    color: rgba(255, 255, 255, 0.88);
+    padding: 0.5rem 0.75rem;
+}
+
+.pis-staff-bar .pis-nav-link:hover,
+.pis-staff-bar .pis-nav-link:focus-visible {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.pis-staff-bar .pis-nav-link.is-active {
+    background: var(--pis-amber);
+    color: var(--pis-navy);
+}
+
+.pis-staff-bar .pis-logout-link {
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+}
+
+.pis-staff-bar .pis-logout-link:hover,
+.pis-staff-bar .pis-logout-link:focus-visible {
+    background: #fff;
+    color: var(--pis-navy);
+}
+
+/* Who is signed in */
+.pis-staff-user {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-left: 0.4rem;
+    padding: 0 0.6rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.875rem;
+}
+
+.pis-staff-user-name {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pis-staff-role {
+    background: var(--pis-amber);
+    color: var(--pis-navy);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+}
+
+.pis-staff-bar .pis-nav-toggle {
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+.pis-staff-bar .pis-nav-toggle span {
+    background: #fff;
+}
+
+/* The staff menu has more items than the passenger one, so it folds
+   into the hamburger earlier (1100px instead of 860px). */
+@media (max-width: 1100px) {
+    .pis-staff-bar .pis-nav-toggle {
+        display: flex;
+    }
+
+    .pis-staff-bar .pis-nav-menu {
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 0.15rem;
+        margin-top: 0.5rem;
+        padding: 0.5rem;
+        background: var(--pis-navy-2);
+        border-radius: var(--radius);
+        box-shadow: none;
+    }
+
+    .pis-staff-bar .pis-nav-menu.is-open {
+        display: flex;
+    }
+
+    .pis-staff-user {
+        margin: 0.35rem 0;
+        padding: 0.6rem 0.75rem;
+        border-left: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .pis-staff-user-name {
+        max-width: none;
+    }
+
+    .pis-staff-bar .pis-logout-link {
+        text-align: center;
+    }
+}
+
+/* No passenger tab bar on staff pages, so no space reserved for it */
+@media (max-width: 760px) {
+    body.pis-staff-area {
+        padding-bottom: 0;
+    }
+}
+
+/* Text boxes and dropdowns the same height, so form fields line up
+   (inputs default to content-box sizing; selects are already border-box) */
+.pis-staff-area :is(.pis-input, .pis-select) {
+    box-sizing: border-box;
+}
+
+/* Page headings (title + Dashboard button) wrap neatly on narrow screens */
+.pis-staff-area .pis-board-heading {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+}
+
+/* ---------- Staff login card ---------- */
+.pis-login {
+    max-width: 27rem;
+    margin: 2.5rem auto;
+}
+
+.pis-login-body {
+    padding: 1.5rem;
+}
+
+.pis-login-body h1 {
+    font-size: 1.5rem;
+    margin: 0 0 0.35rem;
+}
+
+.pis-login-body > .pis-muted {
+    margin: 0 0 1.25rem;
+    font-size: 0.95rem;
+}
+
+.pis-login .pis-alert-list {
+    margin-bottom: 1rem;
+}
+
+.pis-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.pis-login-form .pis-field {
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+.pis-login-form .btn-signal {
+    width: 100%;
+    margin-top: 0.25rem;
+    cursor: pointer;
+}
+
+.pis-login-note {
+    font-size: 0.875rem;
+    margin: 1.25rem 0 0;
+}
+
+/* ---------- Dashboard cards ---------- */
+.pis-admin-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.pis-admin-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.35rem 1.4rem;
+    background: var(--pis-surface);
+    color: var(--pis-ink);
+    border-top: 4px solid var(--pis-amber);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-1);
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    animation: pis-rise 0.5s ease both;
+}
+
+.pis-admin-tile:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-2);
+}
+
+.pis-admin-tile-count {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2.2rem;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--pis-navy);
+}
+
+.pis-admin-tile-title {
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.pis-admin-tile-text {
+    flex-grow: 1;
+    font-size: 0.9rem;
+    color: var(--pis-ink-soft);
+}
+
+.pis-admin-tile-cta {
+    margin-top: 0.75rem;
+    font-weight: 600;
+    color: var(--pis-navy);
+}
+
+/* ---------- Staff area in dark mode / high contrast ---------- */
+html.pis-dark .pis-navbar.pis-staff-bar {
+    border-bottom-color: var(--pis-amber);
+}
+
+html.pis-dark .pis-staff-bar .pis-brand-icon {
+    color: var(--pis-amber);
+}
+
+html.pis-dark .pis-staff-bar .pis-nav-link.is-active {
+    background: var(--pis-amber);
+    color: #10273F;
+}
+
+html.pis-dark :is(.pis-admin-tile-count, .pis-admin-tile-cta) {
+    color: var(--pis-ink);
+}
+
+html.pis-high-contrast .pis-admin-tile {
+    border: 2px solid #000;
+    border-top-width: 4px;
+    box-shadow: none;
+    text-decoration: none;
+}

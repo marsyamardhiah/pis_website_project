@@ -214,7 +214,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <td class="<?= $a['severity'] === 'critical' ? 'status-cancelled' : ($a['severity'] === 'warning' ? 'status-delayed' : 'status-boarding') ?>">
                             <?= htmlspecialchars(strtoupper($a['severity'])) ?>
                         </td>
-                        <td style="color:var(--pis-ink); font-family:var(--font-body); font-weight:600;"><?= htmlspecialchars($a['message']) ?></td>
+                        <td style="color:#fff; font-family:var(--font-body); font-weight:600;"><?= htmlspecialchars($a['message']) ?></td>
                         <td><?= htmlspecialchars($a['station_name'] ?? 'All') ?></td>
                         <td><?= htmlspecialchars($a['train_no'] ?? '—') ?></td>
                         <td><?= htmlspecialchars(date('d M H:i', strtotime($a['created_at']))) ?></td>
