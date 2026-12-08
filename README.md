@@ -9,13 +9,41 @@ BIC21203 Web Development Group Project | 7 members | PHP + MySQL
 3. Start Apache + MySQL in the XAMPP control panel.
 4. Open phpMyAdmin (`http://localhost/phpmyadmin`), create a database, and
    import `database/schema.sql` (this creates all tables + sample data +
-   a demo admin login: `admin` / `admin123`).
+   two demo logins: admin `admin` / `Manage@2026` and staff `staff` / `Station@2026`).
 5. Visit `http://localhost/pis-website/public/index.php` — you should see
    the home page with sample departures.
 6. Visit `http://localhost/pis-website/admin/login.php` and log in with
    the demo account to reach the admin dashboard.
 
 If your MySQL root user has a password, update `config/db.php` with it.
+
+**Already imported `schema.sql` before the "Forgot password?" feature?**
+Run `database/add_password_reset.sql` once in phpMyAdmin (SQL tab) to add
+the two new `admin_users` columns. Without them, staff login will fail.
+Then run `database/demo_accounts.sql` to set the two demo logins shown on the
+login page (it also puts both demo passwords back if they were changed).
+
+## Forgot password (staff / admin)
+
+There is no email, so resets go through an administrator:
+
+1. On the login page, click **Forgot password?** and enter the username.
+2. Admins see the request on the Dashboard and in **Staff Accounts**.
+   After checking it is really that person, click **Reset Password**, set a
+   temporary password (the **Generate** button makes one) and give it to them
+   in person.
+3. They sign in with it and must choose their own new password straight away.
+   (New accounts made by an admin work the same way.)
+
+If the only admin forgets their password, someone at the computer that runs
+the site resets it from a Command Prompt in the `pis-website` folder:
+
+```
+C:\xampp\php\php.exe tools\reset_password.php admin
+```
+
+It prints a temporary password. This script only runs from the command line,
+never from a browser.
 
 ## Folder structure
 
@@ -31,7 +59,10 @@ pis-website/
 │   ├── css/style.css     <- shared site-wide styles
 │   └── js/script.js       <- shared site-wide JS
 ├── database/
-│   └── schema.sql         <- run this once in phpMyAdmin
+│   ├── schema.sql         <- run this once in phpMyAdmin
+│   └── add_password_reset.sql <- upgrade for databases imported earlier
+├── tools/
+│   └── reset_password.php <- emergency password reset (command line only)
 ├── public/                <- public-facing pages
 │   └── index.php (done, template to copy)
 └── admin/                 <- staff-only pages (behind login)
@@ -109,7 +140,8 @@ a good addition). Copy its structure for your own tables.
 - `schedules` — links trains to station stops with times + live status
 - `alerts` — announcements/delay messages shown on the public site
 - `feedback` — contact form submissions
-- `admin_users` — staff login accounts (bcrypt-hashed passwords)
+- `admin_users` — staff login accounts (bcrypt-hashed passwords; `must_change_password`
+  marks a temporary password, `reset_requested_at` a waiting "Forgot password?" request)
 
 ## Before final submission
 

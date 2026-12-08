@@ -36,6 +36,15 @@ function other_admin_count(PDO $pdo, int $exclude_id): int {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
+    // "Forgot password?" request that needs no reset (e.g. they remembered it)
+    if ($action === 'dismiss_request') {
+        $stmt = $pdo->prepare('UPDATE admin_users SET reset_requested_at = NULL WHERE user_id = ?');
+        $stmt->execute([(int)($_POST['user_id'] ?? 0)]);
+        $_SESSION['flash'] = 'Reset request dismissed.';
+        header('Location: manage_users.php');
+        exit;
+    }
+
     if ($action === 'delete') {
         $target = (int)($_POST['user_id'] ?? 0);
 
@@ -60,6 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'create' || $action === 'update') {
         $password = $_POST['password'] ?? '';
+        $confirm  = $_POST['confirm_password'] ?? '';
         $form = [
             'user_id'   => (int)($_POST['user_id'] ?? 0),
             'username'  => trim($_POST['username'] ?? ''),
@@ -75,13 +85,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Full name must be 100 characters or less.';
         } elseif ($action === 'create' && $password === '') {
             $error = 'A password is required for a new account.';
-        } elseif ($password !== '' && strlen($password) < 8) {
-            $error = 'Password must be at least 8 characters.';
+        } elseif ($action === 'create' && $password !== $confirm) {
+            $error = 'The passwords do not match.';
+        } elseif ($action === 'create' && ($weak = password_weakness($password, $form['username'])) !== '') {
+            $error = $weak;
         } else {
             try {
                 if ($action === 'create') {
+                    // The admin chose this password, so it is temporary:
+                    // the new person must change it when they first sign in
                     $stmt = $pdo->prepare(
-                        'INSERT INTO admin_users (username, password_hash, full_name, role) VALUES (?, ?, ?, ?)'
+                        'INSERT INTO admin_users (username, password_hash, full_name, role, must_change_password) VALUES (?, ?, ?, ?, 1)'
                     );
                     $stmt->execute([
                         $form['username'],
@@ -89,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $form['full_name'],
                         $form['role'],
                     ]);
-                    $_SESSION['flash'] = 'Account created.';
+                    $_SESSION['flash'] = 'Account created. They must change the password when they first sign in.';
                     header('Location: manage_users.php');
                     exit;
                 }
@@ -105,20 +119,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                           && other_admin_count($pdo, $form['user_id']) === 0) {
                     $error = 'You cannot remove the admin role from the last administrator.';
                 } else {
-                    if ($password !== '') {
-                        $stmt = $pdo->prepare(
-                            'UPDATE admin_users SET username = ?, full_name = ?, role = ?, password_hash = ? WHERE user_id = ?'
-                        );
-                        $stmt->execute([
-                            $form['username'], $form['full_name'], $form['role'],
-                            password_hash($password, PASSWORD_DEFAULT), $form['user_id'],
-                        ]);
-                    } else {
-                        $stmt = $pdo->prepare(
-                            'UPDATE admin_users SET username = ?, full_name = ?, role = ? WHERE user_id = ?'
-                        );
-                        $stmt->execute([$form['username'], $form['full_name'], $form['role'], $form['user_id']]);
-                    }
+                    // Passwords are changed on set_password.php, never here
+                    $stmt = $pdo->prepare(
+                        'UPDATE admin_users SET username = ?, full_name = ?, role = ? WHERE user_id = ?'
+                    );
+                    $stmt->execute([$form['username'], $form['full_name'], $form['role'], $form['user_id']]);
 
                     // Keep the session in step if the person edited their own account
                     if ($form['user_id'] === $my_id) {
@@ -158,6 +163,12 @@ $users = $pdo->query(
     'SELECT user_id, username, full_name, role, created_at FROM admin_users ORDER BY role, username'
 )->fetchAll();
 
+// "Forgot password?" requests waiting for an admin, oldest first
+$requests = $pdo->query(
+    'SELECT user_id, username, full_name, reset_requested_at FROM admin_users
+     WHERE reset_requested_at IS NOT NULL ORDER BY reset_requested_at'
+)->fetchAll();
+
 $flash = $_SESSION['flash'] ?? '';
 unset($_SESSION['flash']);
 
@@ -184,6 +195,35 @@ require_once __DIR__ . '/../includes/header.php';
     </div></div>
 <?php endif; ?>
 
+<?php if ($requests): ?>
+    <!-- Forgot-password requests: check it is really them, then set a temporary password -->
+    <section class="pis-section">
+        <h2 class="pis-section-title">Password Reset Requests (<?= count($requests) ?>)</h2>
+        <div class="pis-alert-list">
+            <?php foreach ($requests as $r): ?>
+                <div class="pis-alert-item is-warning pis-reset-request">
+                    <span class="pis-alert-level">Reset</span>
+                    <p class="pis-alert-msg">
+                        <strong><?= htmlspecialchars($r['full_name'] ?? '') ?></strong>
+                        (<?= htmlspecialchars($r['username']) ?>) forgot their password,
+                        <?= htmlspecialchars(date('d M Y, H:i', strtotime($r['reset_requested_at']))) ?>.
+                    </p>
+                    <span class="pis-reset-actions">
+                        <?php if ((int)$r['user_id'] !== $my_id): ?>
+                            <a href="set_password.php?id=<?= (int)$r['user_id'] ?>" class="btn-signal">Reset Password</a>
+                        <?php endif; ?>
+                        <form method="post" style="display:inline;">
+                            <input type="hidden" name="action" value="dismiss_request">
+                            <input type="hidden" name="user_id" value="<?= (int)$r['user_id'] ?>">
+                            <button type="submit" class="btn-ghost">Dismiss</button>
+                        </form>
+                    </span>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+<?php endif; ?>
+
 <section class="pis-section">
     <div class="pis-search-panel">
         <div class="pis-search-panel-head"><?= $editing ? 'EDIT ACCOUNT #' . (int)$form['user_id'] : 'ADD NEW ACCOUNT' ?></div>
@@ -194,20 +234,13 @@ require_once __DIR__ . '/../includes/header.php';
             <div class="pis-field">
                 <label for="username">Username</label>
                 <input type="text" id="username" name="username" class="pis-input" maxlength="50" required
-                       placeholder="e.g. siti.aminah" value="<?= htmlspecialchars($form['username']) ?>">
+                       placeholder="e.g. staff01, not a real name" value="<?= htmlspecialchars($form['username']) ?>">
             </div>
 
             <div class="pis-field" style="flex-grow: 2;">
                 <label for="full_name">Full Name</label>
                 <input type="text" id="full_name" name="full_name" class="pis-input" maxlength="100" required
                        placeholder="e.g. Siti Aminah" value="<?= htmlspecialchars($form['full_name']) ?>">
-            </div>
-
-            <div class="pis-field">
-                <label for="password"><?= $editing ? 'New Password (optional)' : 'Password' ?></label>
-                <input type="password" id="password" name="password" class="pis-input" minlength="8"
-                       autocomplete="new-password" <?= $editing ? '' : 'required' ?>
-                       placeholder="<?= $editing ? 'Leave blank to keep' : 'Min. 8 characters' ?>">
             </div>
 
             <div class="pis-field">
@@ -218,8 +251,28 @@ require_once __DIR__ . '/../includes/header.php';
                 </select>
             </div>
 
-            <button type="submit" class="btn-signal"><?= $editing ? 'Save Changes' : 'Add Account' ?></button>
-            <?php if ($editing): ?>
+            <?php if (!$editing): ?>
+                <!-- A new account needs a password. The boxes get their own row so a
+                     generated password is fully visible. Changing one later happens on set_password.php -->
+                <div class="pis-form-row">
+                    <div class="pis-field">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" class="pis-input" minlength="8"
+                               autocomplete="new-password" required placeholder="8+ chars, A-z, 0-9, symbol"
+                               data-pis-pw-generate="confirm_password">
+                    </div>
+
+                    <div class="pis-field">
+                        <label for="confirm_password">Confirm Password</label>
+                        <input type="password" id="confirm_password" name="confirm_password" class="pis-input"
+                               autocomplete="new-password" required placeholder="Type it again">
+                    </div>
+
+                    <button type="submit" class="btn-signal">Add Account</button>
+                </div>
+            <?php else: ?>
+                <button type="submit" class="btn-signal">Save Changes</button>
+                <a href="set_password.php?id=<?= (int)$form['user_id'] ?>" class="btn-ghost">Reset Password</a>
                 <a href="manage_users.php" class="btn-ghost">Cancel</a>
             <?php endif; ?>
         </form>
@@ -251,6 +304,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <td><?= htmlspecialchars(date('d M Y', strtotime($u['created_at']))) ?></td>
                     <td style="white-space:nowrap;">
                         <a href="manage_users.php?edit=<?= (int)$u['user_id'] ?>" class="btn-ghost" style="padding:0.25rem 0.7rem;">Edit</a>
+                        <a href="set_password.php?id=<?= (int)$u['user_id'] ?>" class="btn-ghost" style="padding:0.25rem 0.7rem;">Reset Password</a>
                         <?php if ((int)$u['user_id'] !== $my_id): ?>
                             <form method="post" style="display:inline;" onsubmit="return confirm('Delete this account?');">
                                 <input type="hidden" name="action" value="delete">

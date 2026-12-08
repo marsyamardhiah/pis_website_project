@@ -421,6 +421,174 @@ window.pisUpdateNext = function (rows) {
     detail.textContent = 'Platform ' + next.platform + ' · ' + next.departs + ' · ' + when;
 };
 
+// ---------- Show / hide password: an eye button in every password box ----------
+(function () {
+    const svg = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+    const eye = svg + '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const eyeOff = svg + '<path d="M10.7 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2"/><path d="M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+
+    document.querySelectorAll('input[type="password"]').forEach(function (input) {
+        const wrap = document.createElement('span');
+        wrap.className = 'pis-pw-wrap';
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pis-pw-eye';
+        btn.setAttribute('aria-label', 'Show password');
+        if (input.id) btn.setAttribute('aria-controls', input.id);
+        wrap.appendChild(btn);
+
+        function show(visible) {
+            input.type = visible ? 'text' : 'password';
+            btn.innerHTML = visible ? eyeOff : eye;
+            btn.title = visible ? 'Hide password' : 'Show password';
+            btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+        }
+
+        btn.addEventListener('click', function () { show(input.type === 'password'); });
+        // Hide it again when the form is sent, so the browser never stores it as plain text
+        if (input.form) input.form.addEventListener('submit', function () { show(false); });
+        show(false);
+    });
+})();
+
+// ---------- Password strength checklist (staff change-password page) ----------
+// Ticks each rule while the person types, and fills a strength bar
+// (Weak / Medium / Strong) from how many rules are met. The server checks
+// the same rules, and only "Strong" passes.
+(function () {
+    const input = document.querySelector('[data-pis-pw-check]');
+    const list = input && document.getElementById(input.getAttribute('data-pis-pw-check'));
+    if (!list) return;
+    const items = list.querySelectorAll('li');
+
+    const meter = document.createElement('div');
+    meter.className = 'pis-pw-meter';
+    meter.innerHTML = '<span class="pis-pw-meter-track"><span class="pis-pw-meter-fill"></span></span>'
+                    + '<span class="pis-pw-meter-label" aria-live="polite"></span>';
+    list.parentNode.insertBefore(meter, list);
+    const fill = meter.querySelector('.pis-pw-meter-fill');
+    const label = meter.querySelector('.pis-pw-meter-label');
+
+    function check() {
+        const value = input.value;
+        let metCount = 0;
+        items.forEach(function (li) {
+            let met;
+            if (li.hasAttribute('data-pis-rule')) {
+                met = new RegExp(li.getAttribute('data-pis-rule'), 'u').test(value);
+            } else {
+                const name = (li.getAttribute('data-pis-rule-not') || '').toLowerCase();
+                met = value !== '' && (name === '' || value.toLowerCase().indexOf(name) === -1);
+            }
+            li.classList.toggle('is-met', met);
+            if (met) metCount++;
+        });
+
+        let level = '', text = '';
+        if (value !== '') {
+            if (metCount === items.length)          { level = 'is-strong'; text = 'Strong'; }
+            else if (metCount >= items.length - 2) { level = 'is-medium'; text = 'Medium'; }
+            else                                    { level = 'is-weak';   text = 'Weak'; }
+        }
+        meter.className = 'pis-pw-meter ' + level;
+        fill.style.width = value === '' ? '0' : (metCount / items.length * 100) + '%';
+        label.textContent = text;
+    }
+
+    input.addEventListener('input', check);
+    check();
+})();
+
+// ---------- Generate a strong random password ----------
+// Adds a "Generate" button beside the label of any password box marked
+// data-pis-pw-generate="<id of its confirm box>". Fills the box with a
+// random 14-character password that meets every rule, shows it so it can be
+// noted down, and copies it to the clipboard where the browser allows.
+// The confirm box is left empty: the person types or pastes it there themselves.
+(function () {
+    if (!window.crypto || !window.crypto.getRandomValues) return;
+
+    // Look-alike characters (I l 1 O 0) left out so it is easy to read and type
+    const sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '!@#$%^&*?-_+='];
+    const all = sets.join('');
+
+    // Random whole number 0..max-1 with no bias
+    function randomInt(max) {
+        const buf = new Uint32Array(1);
+        const limit = Math.floor(0x100000000 / max) * max;
+        do { window.crypto.getRandomValues(buf); } while (buf[0] >= limit);
+        return buf[0] % max;
+    }
+
+    function makePassword(length) {
+        const chars = sets.map(function (s) { return s[randomInt(s.length)]; }); // one of each kind
+        while (chars.length < length) chars.push(all[randomInt(all.length)]);
+        for (let i = chars.length - 1; i > 0; i--) {                              // shuffle
+            const j = randomInt(i + 1);
+            const t = chars[i]; chars[i] = chars[j]; chars[j] = t;
+        }
+        return chars.join('');
+    }
+
+    // Usernames the password must not contain (the checklist's, or the Username box)
+    function usernames() {
+        const names = [];
+        document.querySelectorAll('[data-pis-rule-not]').forEach(function (li) { names.push(li.getAttribute('data-pis-rule-not')); });
+        const box = document.getElementById('username');
+        if (box) names.push(box.value);
+        return names.map(function (n) { return n.trim().toLowerCase(); }).filter(Boolean);
+    }
+
+    document.querySelectorAll('[data-pis-pw-generate]').forEach(function (input) {
+        const confirmBox = document.getElementById(input.getAttribute('data-pis-pw-generate'));
+        const label = document.querySelector('label[for="' + input.id + '"]');
+        if (!label) return;
+
+        const row = document.createElement('span');
+        row.className = 'pis-pw-label-row';
+        label.parentNode.insertBefore(row, label);
+        row.appendChild(label);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pis-pw-generate';
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
+                      + '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3"/><path d="M16 7l3 3"/><path d="M18.5 4.5l2 2"/></svg>'
+                      + '<span>Generate</span>';
+        btn.title = 'Generate a strong password';
+        btn.setAttribute('aria-label', 'Generate a strong password');
+        row.appendChild(btn);
+
+        btn.addEventListener('click', function () {
+            const avoid = usernames();
+            let pw;
+            do { pw = makePassword(14); }
+            while (avoid.some(function (n) { return pw.toLowerCase().indexOf(n) !== -1; }));
+
+            input.value = pw;
+            if (confirmBox) confirmBox.value = ''; // they confirm it themselves
+
+            // Show it (through the eye button, so its icon stays right) and refresh the strength bar
+            const eye = input.parentNode.querySelector('.pis-pw-eye');
+            if (input.type === 'password' && eye) eye.click();
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(pw).then(function () {
+                    window.pisToast('Strong password created and copied. Paste it into the confirm box.');
+                }, function () {
+                    window.pisToast('Strong password created. Note it down and type it into the confirm box.');
+                });
+            } else {
+                window.pisToast('Strong password created. Note it down and type it into the confirm box.');
+            }
+        });
+    });
+})();
+
 // ---------- Scroll reveal ----------
 (function () {
     if (!('IntersectionObserver' in window)) return;

@@ -2,6 +2,13 @@
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../config/auth.php';
 
+// Already signed in: go back to the staff area. To use another account,
+// log out first.
+if (is_logged_in()) {
+    header('Location: dashboard.php');
+    exit;
+}
+
 $error = '';
 $username = '';
 
@@ -13,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Please enter both username and password.';
     } else {
         // Prepared statement — never concatenate user input into SQL
-        $stmt = $pdo->prepare('SELECT user_id, username, password_hash, full_name, role FROM admin_users WHERE username = ?');
+        $stmt = $pdo->prepare('SELECT user_id, username, password_hash, full_name, role, must_change_password FROM admin_users WHERE username = ?');
         $stmt->execute([$username]);
         $admin = $stmt->fetch();
 
@@ -22,6 +29,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['admin_id']   = $admin['user_id'];
             $_SESSION['admin_name'] = $admin['full_name'];
             $_SESSION['admin_role'] = $admin['role'];
+
+            // Temporary password set by an admin (new account or "Forgot password?"),
+            // or a weak password: make them choose their own before going on
+            $must_change = '';
+            if ($admin['must_change_password']) {
+                $must_change = 'temporary';
+            } elseif (password_weakness($password, $admin['username']) !== '') {
+                $must_change = 'weak';
+            }
+            if ($must_change !== '') {
+                $_SESSION['must_change_password'] = $must_change;
+                header('Location: change_password.php');
+                exit;
+            }
+
             header('Location: dashboard.php');
             exit;
         } else {
@@ -40,6 +62,15 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="pis-login-body">
             <h1>Staff / Admin Login</h1>
             <p class="pis-muted">For station staff and administrators only. Passengers don't need an account.</p>
+
+            <!-- Demo logins (remove before submitting the final project) -->
+            <div class="pis-alert-list"><div class="pis-alert-item">
+                <span class="pis-alert-level">Demo</span>
+                <p class="pis-alert-msg">
+                    Admin: <code>admin</code> / <code>Manage@2026</code><br>
+                    Staff: <code>staff</code> / <code>Station@2026</code>
+                </p>
+            </div></div>
 
             <?php if ($error): ?>
                 <div class="pis-alert-list"><div class="pis-alert-item is-critical">
@@ -61,10 +92,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <button type="submit" class="btn-signal">Log In</button>
             </form>
 
-            <p class="pis-muted pis-login-note">
-                Demo account — username: <code>admin</code>, password: <code>admin123</code>
-                (change this before submitting the final project).
-            </p>
+            <p class="pis-login-forgot"><a href="forgot_password.php" class="pis-link">Forgot password?</a></p>
         </div>
     </div>
 </section>

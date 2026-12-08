@@ -2800,6 +2800,253 @@ html.pis-dark .pis-empty-state {
     margin: 1.25rem 0 0;
 }
 
+.pis-login-body > .btn-signal,
+.pis-login-form .btn-ghost {
+    display: block;
+    text-align: center;
+}
+
+/* ---------- Show / hide password eye button ---------- */
+.pis-pw-wrap {
+    position: relative;
+    display: block;
+}
+
+.pis-pw-wrap .pis-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 2.75rem;
+}
+
+/* Edge draws its own eye: hide it so there is only ours */
+.pis-pw-wrap .pis-input::-ms-reveal {
+    display: none;
+}
+
+.pis-pw-eye {
+    position: absolute;
+    top: 50%;
+    right: 0.3rem;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--pis-ink-soft);
+    cursor: pointer;
+}
+
+.pis-pw-eye:hover {
+    color: var(--pis-ink);
+}
+
+.pis-pw-eye:focus-visible {
+    outline: 2px solid var(--pis-amber);
+    outline-offset: 1px;
+}
+
+/* "Forgot password?" link under the Log In button */
+.pis-login-forgot {
+    margin: 0.85rem 0 0;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+/* Text links in the staff area (Forgot password?, Change password, Review ...) */
+.pis-link {
+    color: var(--pis-navy);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.pis-link:hover {
+    color: var(--pis-amber-dim);
+}
+
+html.pis-dark .pis-link {
+    color: #FFC93C;
+}
+
+/* Staff Accounts: a waiting reset request, with its buttons on the right */
+.pis-reset-request {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.pis-reset-request .pis-alert-msg {
+    flex: 1 1 16rem;
+}
+
+.pis-reset-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.pis-reset-actions .btn-signal,
+.pis-reset-actions .btn-ghost {
+    padding: 0.3rem 0.9rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+/* A second row inside a one-line form (Add Account: the password boxes and
+   the button), so each box is wide enough to show a whole password */
+.pis-form-row {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem;
+}
+
+/* ---------- "Generate" strong password button (beside the label) ---------- */
+.pis-pw-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+/* A light-amber pill with a key icon: easy to spot, but quieter than the
+   solid amber Save / Change Password button */
+.pis-pw-generate {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: -0.15rem 0;          /* keep the label row the same height */
+    padding: 0.2rem 0.7rem;
+    border: 1.5px solid var(--pis-amber);
+    border-radius: 999px;
+    background: #FFF4D6;
+    color: var(--pis-navy);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.pis-pw-generate:hover {
+    background: var(--pis-amber);
+}
+
+.pis-pw-generate:active {
+    transform: scale(0.96);
+}
+
+.pis-pw-generate:focus-visible {
+    outline: 2px solid var(--pis-navy);
+    outline-offset: 2px;
+}
+
+html.pis-dark .pis-pw-generate {
+    background: rgba(255, 179, 0, 0.16);
+    color: #FFC93C;
+}
+
+html.pis-dark .pis-pw-generate:hover {
+    background: var(--pis-amber);
+    color: var(--pis-navy);
+}
+
+html.pis-dark .pis-pw-generate:focus-visible {
+    outline-color: #FFC93C;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pis-pw-generate { transition: none; }
+    .pis-pw-generate:active { transform: none; }
+}
+
+/* ---------- Password strength bar (change password) ---------- */
+.pis-pw-meter {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+}
+
+.pis-pw-meter-track {
+    flex: 1 1 auto;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: var(--pis-line);
+    overflow: hidden;
+}
+
+.pis-pw-meter-fill {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.pis-pw-meter-label {
+    min-width: 4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: right;
+}
+
+.pis-pw-meter.is-weak   .pis-pw-meter-fill  { background: var(--pis-red); }
+.pis-pw-meter.is-weak   .pis-pw-meter-label { color: var(--pis-red); }
+.pis-pw-meter.is-medium .pis-pw-meter-fill  { background: var(--pis-amber); }
+.pis-pw-meter.is-medium .pis-pw-meter-label { color: var(--pis-amber-dim); }
+.pis-pw-meter.is-strong .pis-pw-meter-fill  { background: var(--pis-green); }
+.pis-pw-meter.is-strong .pis-pw-meter-label { color: var(--pis-green); }
+
+html.pis-dark .pis-pw-meter.is-weak   .pis-pw-meter-label { color: #FF6B7D; }
+html.pis-dark .pis-pw-meter.is-medium .pis-pw-meter-label { color: #FFC93C; }
+html.pis-dark .pis-pw-meter.is-strong .pis-pw-meter-label { color: #6FD39A; }
+
+@media (prefers-reduced-motion: reduce) {
+    .pis-pw-meter-fill { transition: none; }
+}
+
+/* ---------- Password strength checklist (change password) ---------- */
+.pis-pw-rules {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    font-size: 0.85rem;
+    color: var(--pis-ink-soft);
+}
+
+.pis-pw-rules li {
+    position: relative;
+    padding-left: 1.35rem;
+    margin: 0.15rem 0;
+}
+
+.pis-pw-rules li::before {
+    content: '\25CB'; /* ○ not met yet */
+    position: absolute;
+    left: 0.15rem;
+}
+
+.pis-pw-rules li.is-met {
+    color: var(--pis-green);
+}
+
+.pis-pw-rules li.is-met::before {
+    content: '\2713'; /* ✓ */
+    font-weight: 700;
+}
+
+html.pis-dark .pis-pw-rules li.is-met {
+    color: #6FD39A;
+}
+
 /* ---------- Dashboard cards ---------- */
 .pis-admin-tiles {
     display: grid;
