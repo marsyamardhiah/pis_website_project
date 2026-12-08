@@ -74,7 +74,11 @@ CREATE TABLE admin_users (
     password_hash   VARCHAR(255) NOT NULL,
     full_name       VARCHAR(100),
     role            ENUM('admin', 'staff') NOT NULL DEFAULT 'staff',
-    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    -- 1 = password was set by an admin (temporary): must be changed at next sign-in
+    must_change_password TINYINT(1) NOT NULL DEFAULT 0,
+    -- when this person last used "Forgot password?" (NULL = no request waiting)
+    reset_requested_at   DATETIME NULL DEFAULT NULL
 );
 
 -- ------------------------------------------------------------
@@ -145,7 +149,10 @@ INSERT INTO alerts (schedule_id, station_id, message, severity) VALUES
 (3, 1, 'ETS-305 to Ipoh is delayed by 15 minutes due to signal maintenance.', 'warning'),
 (NULL, 1, 'Platform 2 and 3 undergoing cleaning between 2pm-3pm today.', 'info');
 
--- Default admin account: username = admin, password = admin123
--- (hash generated with PHP password_hash('admin123', PASSWORD_DEFAULT))
+-- Demo accounts (shown on the login page; both meet the strong-password rules):
+--   admin / Manage@2026   (role admin)
+--   staff / Station@2026  (role staff)
+-- (hashes generated with PHP password_hash('...', PASSWORD_DEFAULT))
 INSERT INTO admin_users (username, password_hash, full_name, role) VALUES
-('admin', '$2y$10$8JR5fz.bN4FSf6AbJgosVOB8Ei0t9KCvMvpk3mENmnp2gJv/qnwjy', 'System Administrator', 'admin');
+('admin', '$2y$10$0hHsJe1lLl04Yp23YgHps.NorCs2DQ6V9WOjDbZnlQlkq8KjP6Lfq', 'System Administrator', 'admin'),
+('staff', '$2y$10$.1.nBJH0u4TsjEFY9bLCIeC06TYqTgV6bvOUbc6HfhMJNCFuLByzm', 'Demo Staff', 'staff');

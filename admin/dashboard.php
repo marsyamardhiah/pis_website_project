@@ -11,6 +11,7 @@ $counts = $pdo->query("
            (SELECT COUNT(*) FROM alerts)      AS alerts,
            (SELECT COUNT(*) FROM stations)    AS stations,
            (SELECT COUNT(*) FROM admin_users) AS users,
+           (SELECT COUNT(*) FROM admin_users WHERE reset_requested_at IS NOT NULL) AS resets,
            (SELECT COUNT(*) FROM schedules WHERE status IN ('delayed', 'cancelled')) AS disrupted
 ")->fetch();
 
@@ -29,8 +30,18 @@ require_once __DIR__ . '/../includes/header.php';
 
 <div class="pis-board-heading">
     <h2>Welcome, <?= htmlspecialchars(current_admin_name()) ?></h2>
-    <span class="pis-muted">Signed in as <?= $is_admin ? 'Administrator' : 'Staff' ?></span>
+    <span class="pis-muted">Signed in as <?= $is_admin ? 'Administrator' : 'Staff' ?> &middot; <a href="change_password.php" class="pis-link">Change password</a></span>
 </div>
+
+<?php if ($is_admin && $counts['resets'] > 0): ?>
+    <div class="pis-alert-list pis-section"><div class="pis-alert-item is-warning">
+        <span class="pis-alert-level">Action</span>
+        <p class="pis-alert-msg">
+            <?= (int)$counts['resets'] ?> password reset request<?= $counts['resets'] > 1 ? 's' : '' ?> waiting.
+            <a href="manage_users.php" class="pis-link">Review in Staff Accounts &rarr;</a>
+        </p>
+    </div></div>
+<?php endif; ?>
 
 <section class="pis-section">
     <div class="pis-admin-tiles">

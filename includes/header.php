@@ -94,7 +94,6 @@ $pis_staff_area = basename(dirname($_SERVER['SCRIPT_NAME'])) === 'admin';
             <li><a class="pis-nav-link<?= $pis_current_page === 'faq.php' ? ' is-active' : '' ?>"<?= $pis_current_page === 'faq.php' ? ' aria-current="page"' : '' ?> href="<?= $pis_base ?>/public/faq.php">FAQ</a></li>
             <li><a class="pis-nav-link<?= $pis_current_page === 'about.php' ? ' is-active' : '' ?>"<?= $pis_current_page === 'about.php' ? ' aria-current="page"' : '' ?> href="<?= $pis_base ?>/public/about.php">About</a></li>
             <li><a class="pis-nav-link<?= $pis_current_page === 'contact.php' ? ' is-active' : '' ?>"<?= $pis_current_page === 'contact.php' ? ' aria-current="page"' : '' ?> href="<?= $pis_base ?>/public/contact.php">Contact</a></li>
-            <li><a class="pis-nav-link pis-staff-link" href="<?= $pis_base ?>/admin/login.php">Staff Login</a></li>
         </ul>
     </div>
 </nav>
