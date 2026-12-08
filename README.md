@@ -12,8 +12,9 @@ BIC21203 Web Development Group Project | 7 members | PHP + MySQL
    two demo logins: admin `admin` / `Manage@2026` and staff `staff` / `Station@2026`).
 5. Visit `http://localhost/pis-website/public/index.php` — you should see
    the home page with sample departures.
-6. Visit `http://localhost/pis-website/admin/login.php` and log in with
-   the demo account to reach the admin dashboard.
+6. Visit `http://localhost/pis-website/admin/login.php` (type it in: the
+   passenger site has no Staff Login link) and log in with one of the demo
+   accounts shown on the login page to reach the staff dashboard.
 
 If your MySQL root user has a password, update `config/db.php` with it.
 
@@ -22,6 +23,24 @@ Run `database/add_password_reset.sql` once in phpMyAdmin (SQL tab) to add
 the two new `admin_users` columns. Without them, staff login will fail.
 Then run `database/demo_accounts.sql` to set the two demo logins shown on the
 login page (it also puts both demo passwords back if they were changed).
+
+## Staff login & passwords
+
+- **Two roles.** Both use the same login page and staff area (Dashboard,
+  Trains, Delays & Alerts, Stations). Only **admins** also get
+  **Staff Accounts**: add / edit / delete accounts, change roles and reset
+  forgotten passwords (least privilege: a stolen staff account cannot take
+  over other accounts).
+- **Already signed in?** Opening the login page goes back to the dashboard.
+  Log out first to sign in with another account.
+- **Strong passwords only:** at least 8 characters with an uppercase letter,
+  a lowercase letter, a number and a symbol, and not containing the username
+  (rules in `config/auth.php` → `password_rules()`). Anyone who signs in with
+  a weak password must change it before they can open any other page.
+- **Change Password** (link on the Dashboard) shows a live strength bar
+  (Weak / Medium / Strong) and checklist. Every password box has an eye button
+  to show/hide it, and new-password boxes have a **Generate** button that
+  makes a random strong password (type or paste it again into Confirm).
 
 ## Forgot password (staff / admin)
 
@@ -60,16 +79,23 @@ pis-website/
 │   └── js/script.js       <- shared site-wide JS
 ├── database/
 │   ├── schema.sql         <- run this once in phpMyAdmin
-│   └── add_password_reset.sql <- upgrade for databases imported earlier
+│   ├── add_password_reset.sql <- upgrade for databases imported earlier
+│   └── demo_accounts.sql  <- (re)sets the two demo logins
 ├── tools/
-│   └── reset_password.php <- emergency password reset (command line only)
+│   ├── reset_password.php <- emergency password reset (command line only)
+│   └── .htaccess          <- blocks this folder from the browser
 ├── public/                <- public-facing pages
 │   └── index.php (done, template to copy)
 └── admin/                 <- staff-only pages (behind login)
     ├── login.php (done)
+    ├── forgot_password.php <- "Forgot password?" reset request
     ├── dashboard.php (done)
+    ├── change_password.php <- change your own password
     ├── logout.php (done)
-    └── manage_trains.php (done, template for other CRUD pages)
+    ├── manage_trains.php (done, template for other CRUD pages)
+    ├── manage_alerts.php / manage_stations.php
+    ├── manage_users.php   <- Staff Accounts (admins only)
+    └── set_password.php   <- admin resets someone's password
 ```
 
 ## How to add a new page (copy this pattern)
@@ -106,6 +132,11 @@ require_once __DIR__ . '/../includes/header.php';
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
 ```
 
+`require_login()` sends anyone not signed in to `login.php`, and anyone
+signed in with a weak or temporary password to `change_password.php`.
+For an admins-only page, also check
+`($_SESSION['admin_role'] ?? '') === 'admin'` (see `manage_users.php`).
+
 **Always use prepared statements** (`$pdo->prepare(...)->execute([...])`) for
 any query involving user input — never concatenate variables into SQL
 strings. This is what the CRUD Security marks are based on.
@@ -129,6 +160,15 @@ strings. This is what the CRUD Security marks are based on.
 | Member 7 | Manage Stations/Platforms | `admin/manage_stations.php` | ✅ done (copy manage_trains.php pattern) |
 | Member 7 | Manage Staff Accounts | `admin/manage_users.php` |  ✅ done (copy manage_trains.php pattern) |
 
+Account security pages (added on top of the task division above):
+
+| Page | File | Status |
+|---|---|---|
+| Change Password | `admin/change_password.php` | ✅ done |
+| Forgot Password (reset request) | `admin/forgot_password.php` | ✅ done |
+| Reset Staff Password (admins) | `admin/set_password.php` | ✅ done |
+| Emergency reset (command line) | `tools/reset_password.php` | ✅ done |
+
 Members 6 & 7: `manage_trains.php` is a full working CRUD example
 (Create, Read, Delete all working — Edit linked but not yet built, that's
 a good addition). Copy its structure for your own tables.
@@ -145,8 +185,8 @@ a good addition). Copy its structure for your own tables.
 
 ## Before final submission
 
-- [ ] Change the demo admin password
-- [ ] Remove/hide the "demo account" hint shown on the login page
+- [ ] Change both demo passwords (`admin` and `staff`), or delete the `staff` demo account
+- [ ] Remove the **Demo** box at the top of the login page (`admin/login.php`)
 - [ ] Test on a phone-width screen (responsive design marks)
 - [ ] Make sure every CRUD page uses prepared statements
 - [ ] Take screenshots of each page for Chapter 4 of the report
