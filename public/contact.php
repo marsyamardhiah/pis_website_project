@@ -88,8 +88,9 @@ require_once __DIR__ . '/../includes/header.php';
 
             <div class="pis-form-group">
                 <label for="name">Full Name</label>
-                <input
+               <input
                     type="text"
+                    class="pis-input"
                     id="name"
                     name="name"
                     placeholder="Enter your full name"
@@ -100,8 +101,9 @@ require_once __DIR__ . '/../includes/header.php';
 
             <div class="pis-form-group">
                 <label for="email">Email Address</label>
-                <input
+               <input
                     type="email"
+                    class="pis-input"
                     id="email"
                     name="email"
                     placeholder="Enter your email address"
@@ -114,6 +116,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <label for="message">Your Message</label>
                 <textarea
                     id="message"
+                    class="pis-input"
                     name="message"
                     rows="6"
                     placeholder="Write your feedback or enquiry here..."

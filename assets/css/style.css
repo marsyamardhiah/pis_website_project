@@ -3126,3 +3126,28 @@ html.pis-high-contrast .pis-admin-tile {
     box-shadow: none;
     text-decoration: none;
 }
+/* Make Contact and Feedback form fields consistent */
+.pis-input,
+.pis-select {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    display: block;
+}
+
+textarea.pis-input {
+    height: 110px;
+    min-height: 110px;
+    resize: vertical;
+}
+/* Fix Contact Message Box Size */
+.pis-form-group textarea#message {
+    height: 90px !important;
+    min-height: 90px !important;
+    max-height: 90px;
+    box-sizing: border-box;
+    resize: none;
+}
+.pis-form-group:last-of-type {
+    margin-bottom: 24px;
+}
