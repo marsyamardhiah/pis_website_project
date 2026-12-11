@@ -12,7 +12,7 @@
 // the whole point of a "live" board is that its clock is right.
 date_default_timezone_set('Asia/Kuala_Lumpur');
 
-$DB_HOST = '127.0.0.1:3307';
+$DB_HOST = '127.0.0.1:3306';
 $DB_NAME = 'pis_db';
 $DB_USER = 'root';      // change to your XAMPP/WAMP MySQL username
 $DB_PASS = '';          // change to your XAMPP/WAMP MySQL password
