@@ -24,10 +24,14 @@ the two new `admin_users` columns. Without them, staff login will fail.
 Then run `database/demo_accounts.sql` to set the two demo logins shown on the
 login page (it also puts both demo passwords back if they were changed).
 
+**Already imported `schema.sql` before the feedback status was added?**
+Run `database/add_feedback_status.sql` once in phpMyAdmin (SQL tab) to add
+the `feedback.status` column. Without it, the Dashboard and Feedback pages fail.
+
 ## Staff login & passwords
 
 - **Two roles.** Both use the same login page and staff area (Dashboard,
-  Trains, Delays & Alerts, Stations). Only **admins** also get
+  Trains, Delays & Alerts, Stations, Feedback). Only **admins** also get
   **Staff Accounts**: add / edit / delete accounts, change roles and reset
   forgotten passwords (least privilege: a stolen staff account cannot take
   over other accounts).
@@ -64,6 +68,23 @@ C:\xampp\php\php.exe tools\reset_password.php admin
 It prints a temporary password. This script only runs from the command line,
 never from a browser.
 
+## Passenger feedback (staff / admin)
+
+Messages sent from the passenger **Contact & Feedback** page
+(`public/contact.php`) are listed, newest first, in the staff area under
+**Feedback** (`admin/manage_feedback.php`), for staff and admins. The site
+never sends email itself (no PHPMailer, no SMTP):
+
+- Each message shows a status badge: **Unread** (every new message),
+  **Read** or **Replied**. One click changes it (**Mark as Read**,
+  **Mark as Replied**, ...). The Dashboard's Feedback card shows how many are
+  unread and how many are not replied yet.
+- **Reply via Gmail** opens Gmail's compose page in a new tab, already
+  addressed to the passenger with the subject "Re: Your feedback to PIS".
+  It needs internet and a Gmail sign-in in that browser, but no email app
+  set up on the computer.
+- Only **admins** can delete feedback.
+
 ## Folder structure
 
 ```
@@ -80,6 +101,7 @@ pis-website/
 ├── database/
 │   ├── schema.sql         <- run this once in phpMyAdmin
 │   ├── add_password_reset.sql <- upgrade for databases imported earlier
+│   ├── add_feedback_status.sql <- upgrade for databases imported earlier
 │   └── demo_accounts.sql  <- (re)sets the two demo logins
 ├── tools/
 │   ├── reset_password.php <- emergency password reset (command line only)
@@ -94,6 +116,7 @@ pis-website/
     ├── logout.php (done)
     ├── manage_trains.php (done, template for other CRUD pages)
     ├── manage_alerts.php / manage_stations.php
+    ├── manage_feedback.php <- passenger feedback list (staff + admins)
     ├── manage_users.php   <- Staff Accounts (admins only)
     └── set_password.php   <- admin resets someone's password
 ```
@@ -169,6 +192,12 @@ Account security pages (added on top of the task division above):
 | Reset Staff Password (admins) | `admin/set_password.php` | ✅ done |
 | Emergency reset (command line) | `tools/reset_password.php` | ✅ done |
 
+Other staff pages:
+
+| Page | File | Status |
+|---|---|---|
+| Passenger Feedback | `admin/manage_feedback.php` | ✅ done |
+
 Members 6 & 7: `manage_trains.php` is a full working CRUD example
 (Create, Read, Delete all working — Edit linked but not yet built, that's
 a good addition). Copy its structure for your own tables.
@@ -179,7 +208,7 @@ a good addition). Copy its structure for your own tables.
 - `trains` — train_id, train_no, line_name, origin_station_id, destination_station_id
 - `schedules` — links trains to station stops with times + live status
 - `alerts` — announcements/delay messages shown on the public site
-- `feedback` — contact form submissions
+- `feedback` — contact form submissions (`status`: unread / read / replied)
 - `admin_users` — staff login accounts (bcrypt-hashed passwords; `must_change_password`
   marks a temporary password, `reset_requested_at` a waiting "Forgot password?" request)
 

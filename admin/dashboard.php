@@ -12,13 +12,25 @@ $counts = $pdo->query("
            (SELECT COUNT(*) FROM stations)    AS stations,
            (SELECT COUNT(*) FROM admin_users) AS users,
            (SELECT COUNT(*) FROM admin_users WHERE reset_requested_at IS NOT NULL) AS resets,
-           (SELECT COUNT(*) FROM schedules WHERE status IN ('delayed', 'cancelled')) AS disrupted
+           (SELECT COUNT(*) FROM schedules WHERE status IN ('delayed', 'cancelled')) AS disrupted,
+           (SELECT COUNT(*) FROM feedback)    AS feedback,
+           (SELECT COUNT(*) FROM feedback WHERE status = 'unread')   AS feedback_unread,
+           (SELECT COUNT(*) FROM feedback WHERE status <> 'replied') AS feedback_unreplied
 ")->fetch();
+
+if ($counts['feedback'] == 0) {
+    $feedback_text = 'No messages from passengers yet.';
+} elseif ($counts['feedback_unreplied'] == 0) {
+    $feedback_text = 'Every message has been replied to.';
+} else {
+    $feedback_text = (int)$counts['feedback_unread'] . ' unread, ' . (int)$counts['feedback_unreplied'] . ' not replied yet.';
+}
 
 $tiles = [
     ['manage_trains.php',   'Trains',          $counts['trains'],   'Add, edit or remove train services.'],
     ['manage_alerts.php',   'Delays & Alerts', $counts['alerts'],   (int)$counts['disrupted'] . ' stop(s) currently delayed or cancelled.'],
     ['manage_stations.php', 'Stations',        $counts['stations'], 'Stations and their platform counts.'],
+    ['manage_feedback.php', 'Feedback',        $counts['feedback'], $feedback_text],
 ];
 if ($is_admin) {
     $tiles[] = ['manage_users.php', 'Staff Accounts', $counts['users'], 'Who can sign in to this staff area.'];
