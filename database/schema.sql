@@ -89,7 +89,8 @@ CREATE TABLE feedback (
     name            VARCHAR(100) NOT NULL,
     email           VARCHAR(100) NOT NULL,
     message         TEXT NOT NULL,
-    submitted_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    submitted_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status          ENUM('unread', 'read', 'replied') NOT NULL DEFAULT 'unread'
 );
 
 -- ============================================================

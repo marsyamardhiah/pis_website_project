@@ -16,6 +16,7 @@ $pis_staff_links = [
     'manage_trains.php'   => 'Trains',
     'manage_alerts.php'   => 'Delays &amp; Alerts',
     'manage_stations.php' => 'Stations',
+    'manage_feedback.php' => 'Feedback',
 ];
 if ($pis_staff_is_admin) {
     $pis_staff_links['manage_users.php'] = 'Staff Accounts';
